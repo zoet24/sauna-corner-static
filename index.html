@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sauna prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sauna">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="overrides">
+/* Fit the 390 x 844 wireframes to whatever phone is holding them */
+html, body { height: 100%; margin: 0; background: #f2f2f2; -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+#app { height: 100vh; height: 100dvh; display: flex; justify-content: center; }
+.screen { box-sizing: border-box; width: 100%; max-width: 430px; height: 100vh; height: 100dvh; background: #fff; padding-bottom: env(safe-area-inset-bottom); }
+.screen[hidden] { display: none; }
+[style*="width: 390px"] { width: 100% !important; }
+[style*="height: 844px"] { height: 100% !important; }
+.overlay > [style*="height: 844px"] { height: calc(100vh - env(safe-area-inset-bottom)) !important; height: calc(100dvh - env(safe-area-inset-bottom)) !important; }
+.phone { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+[style*="top: 700px"], [style*="top: 680px"] { top: calc(100% - 150px) !important; }
+section[role="dialog"] { max-height: 90% !important; }
+button, a { touch-action: manipulation; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>This prototype needs JavaScript.</noscript>
+<script src="dc.js"></script>
+</body>
+</html>

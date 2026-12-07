@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#111;background:#fff}
+*{box-sizing:border-box}
+a{color:#111}a:hover{color:#444}
+h1,h2,h3,p{margin:0}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid #bdbdbd;border-radius:18px;font:500 14px Inter,system-ui,sans-serif;color:#222;background:#fff;text-decoration:none;white-space:nowrap;cursor:pointer}
+.chip.on{background:#111;color:#fff;border-color:#111}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;background:#111;color:#fff;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;border:1px solid #111;cursor:pointer}
+.btn:hover{color:#fff;background:#333}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;background:#fff;color:#111;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;border:1px solid #111;cursor:pointer}
+.card{border:1px solid #d0d0d0;border-radius:12px;background:#fff}
+.ph{background:#e2e2e2;display:flex;align-items:center;justify-content:center;color:#555;font-size:12px}
+.muted{color:#5a5a5a}
+.lbl{font-size:13px;font-weight:600;color:#5a5a5a}
+.slot{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;min-height:48px;padding:4px 10px;border:1px solid #111;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#111;background:#fff}
+.slot small{font-weight:400;font-size:12px;color:#444}
+.deal{border-style:dashed;border-width:2px}
+.tag{display:inline-block;padding:3px 8px;border-radius:4px;background:#ececec;font-size:12px;color:#333}
+.top{display:flex;align-items:center;gap:8px;height:56px;padding:0 8px 0 16px;border-bottom:1px solid #e0e0e0}
+.ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:22px;text-decoration:none;color:#111;border:0;background:none;cursor:pointer}
+.field{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid #bdbdbd;border-radius:10px;font-size:15px;background:#fff}
+.field input{border:0;outline:0;font:400 15px Inter,system-ui,sans-serif;flex:1;min-width:0;background:none}
+.phone>*{flex-shrink:0}
+.overlay{position:sticky;top:0;height:0;z-index:30}
+.info{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;border:1px solid #5a5a5a;font-size:12px;font-weight:700;color:#5a5a5a;text-decoration:none}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px; overflow-y: auto; display: flex; flex-direction: column; background: #fff">
+  <div class="overlay">
+    <sc-if value="{{ hasSheet }}" hint-placeholder-val="{{ false }}">
+      <dc-import name="SlotSheet" sauna="{{ sheet.sauna }}" area="{{ sheet.area }}" when="{{ sheet.when }}" type="{{ sheet.type }}" dur="{{ sheet.dur }}" price="{{ sheet.price }}" left="{{ sheet.left }}" cap="{{ sheet.cap }}" deal="{{ false }}" priv="{{ false }}" people="{{ 1 }}" max="{{ sheet.max }}" on-close="{{ closeSheet }}" hint-size="390px,844px"></dc-import>
+    </sc-if>
+  </div>
+  <div style="padding: 10px 16px; background: #f1f1f1; display: flex; gap: 8px; align-items: center">
+    <span class="lbl" style="font-size: 11px">Prototype: account</span>
+    <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2"><button class="{{ m.cls }}" onClick="{{ m.pick }}" style="min-height: 30px; font-size: 12px">{{ m.label }}</button></sc-for>
+  </div>
+
+  <main style="display: flex; flex-direction: column; gap: 26px; padding: 20px 0 32px">
+    <section style="display: flex; align-items: center; gap: 14px; padding: 0 16px">
+      <span style="width: 64px; height: 64px; border-radius: 32px; background: #cfcfcf; flex: none"></span>
+      <div style="flex: 1; min-width: 0"><h1 style="font-size: 22px; font-weight: 700">{{ name }}</h1><p class="muted" style="font-size: 13px">{{ infoLine }}</p></div>
+      <a class="ic" href="Settings.dc.html" aria-label="Account and settings" style="border: 1px solid #d0d0d0; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px; padding: 0 16px">
+      <div role="tablist" aria-label="Your saunas" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #efefef; border-radius: 12px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="min-height: 40px; border: 0; border-radius: 9px; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; color: #111; background: {{ t.bg }}; box-shadow: {{ t.shadow }}">{{ t.label }}</button></sc-for>
+      </div>
+
+      <sc-if value="{{ tab.saunas }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ saved }}" as="x" hint-placeholder-count="3">
+            <article class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; gap: 8px">
+                <a href="Sauna.dc.html" style="text-decoration: none"><strong style="display: block; font-size: 16px">{{ x.n }}</strong><span class="muted" style="font-size: 13px">{{ x.a }} · {{ x.d }} mi</span></a>
+                <button class="ic" onClick="{{ x.unsave }}" aria-label="{{ x.aria }}" style="flex: none; border: 1px solid #d0d0d0; font: 600 16px Inter, system-ui, sans-serif">♥</button>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ x.tags }}" as="t" hint-placeholder-count="2"><span class="tag">{{ t }}</span></sc-for></div>
+              <div>
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+                  <sc-for list="{{ x.slots }}" as="s" hint-placeholder-count="3">
+                    <button onClick="{{ s.open }}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 8px; border-radius: 8px; background: #fff; cursor: pointer; font: 400 11px Inter, system-ui, sans-serif; color: #111; text-align: left; border: 1px solid #111">
+                      <span style="font-size: 11px; font-weight: 600; color: #444">{{ s.day }}</span><strong style="font-size: 15px">{{ s.t }}</strong><span>{{ s.typeShort }} · {{ s.dur }}m</span><span style="color: #444">£{{ s.price }} · {{ s.left }} left</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </article>
+          </sc-for>
+          <sc-if value="{{ noSaved }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 18px; border: 1px dashed #9a9a9a; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; text-align: center"><strong style="font-size: 15px">No saved saunas yet</strong><span class="muted" style="font-size: 13px">Tap ♡ on any sauna to keep it here.</span><a class="btn2" href="Main.dc.html" style="min-height: 44px; font-size: 14px">Find a sauna</a></div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ tab.searches }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ searches }}" as="q" hint-placeholder-count="3">
+            <a href="Main.dc.html" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; border: 1px solid #d0d0d0; border-radius: 12px; text-decoration: none; color: #111; background: #fff">
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                <strong style="font-size: 15px">{{ q.where }}</strong>
+                <span style="font-size: 13px">{{ q.when }} · {{ q.people }}</span>
+                <span class="muted" style="font-size: 13px">{{ q.filters }}</span>
+              </span>
+              <span aria-hidden="true" style="flex: none; font-size: 18px">›</span>
+            </a>
+          </sc-for>
+          <sc-if value="{{ noSearches }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 18px; border: 1px dashed #9a9a9a; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; text-align: center"><strong style="font-size: 15px">No saved searches yet</strong><span class="muted" style="font-size: 13px">Save a search from the results to rerun it in one tap.</span><a class="btn2" href="Main.dc.html" style="min-height: 44px; font-size: 14px">Go to search</a></div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ tab.history }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+            <a href="Sauna.dc.html" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; border: 1px solid #d0d0d0; border-radius: 12px; text-decoration: none; color: #111; background: #fff">
+              <span><strong style="display: block; font-size: 15px">{{ h.n }}</strong><span class="muted" style="font-size: 13px">{{ h.type }} · {{ h.a }}</span></span>
+              <span class="muted" style="font-size: 13px; flex: none">{{ h.date }}</span>
+            </a>
+          </sc-for>
+          <sc-if value="{{ noHistory }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 18px; border: 1px dashed #9a9a9a; border-radius: 12px; text-align: center"><span class="muted" style="font-size: 13px">Sessions you book through us will show up here.</span></div>
+          </sc-if>
+          <sc-if value="{{ hasHistory }}" hint-placeholder-val="{{ true }}"><span class="muted" style="font-size: 12px">Only you can see your history.</span></sc-if>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+
+  <div style="position: sticky; bottom: 0; margin-top: auto">
+    <dc-import name="TabBar" active="me" hint-size="390px,72px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  static SAVED = [
+    { n: 'Orchard Sauna', a: 'Windmill Hill', d: 1.4, max: 1, tags: ['Wood-fired', 'Barrel plunge', 'First-timer friendly'], slots: [['Today', '17:00', 'Traditional', 60, 12, 7, 12], ['Today', '17:45', 'Quiet session', 60, 10, 5, 12], ['Today', '18:30', 'Traditional', 60, 12, 6, 12]] },
+    { n: 'Bristol Wild Sauna', a: 'Fishponds', d: 2.1, tags: ['Electric', '9-seat', 'Cold plunge'], slots: [['Today', '20:30', 'Traditional', 60, 9, 3, 9], ['Tomorrow', '07:00', 'Quiet session', 45, 9, 6, 9], ['Tomorrow', '18:00', 'Traditional', 60, 9, 2, 9]] },
+    { n: 'Wildplunge', a: 'St Philips', d: 3.1, tags: ['Two saunas', '4 plunge pools'], slots: [['Tomorrow', '07:00', 'Cold plunge circuit', 60, 15, 6, 14], ['Tomorrow', '12:30', 'Traditional', 60, 14, 9, 14], ['Thu', '19:00', 'Social session', 90, 16, 4, 14]] },
+    { n: 'Ardagh Sauna', a: 'Horfield', d: 3.4, tags: ['Wood-fired', 'In the park'], slots: [['Today', '17:30', 'Social session', 90, 11, 6, 10], ['Today', '19:30', 'Women-only', 60, 11, 4, 10], ['Tomorrow', '08:00', 'Traditional', 60, 10, 8, 10]] },
+    { n: 'Fire & Ice Wellness', a: 'Westbury', d: 3.8, tags: ['Wood-fired', 'Natural pond'], slots: [['Sat', '09:00', 'Traditional', 60, 18, 4, 8], ['Sat', '11:00', 'Aufguss', 75, 22, 2, 8], ['Sun', '10:00', 'Cold plunge circuit', 60, 18, 5, 8]] }
+  ];
+  static HISTORY = [
+    { n: 'Ardagh Sauna', a: 'Horfield', type: 'Social session', date: 'Sat 28 Nov' },
+    { n: 'Orchard Sauna', a: 'Windmill Hill', type: 'Traditional', date: 'Thu 19 Nov' },
+    { n: 'Wildplunge', a: 'St Philips', type: 'Cold plunge circuit', date: 'Sun 8 Nov' },
+    { n: 'Bristol Wild Sauna', a: 'Fishponds', type: 'Traditional', date: 'Tue 27 Oct' }
+  ];
+  static SHORT = { 'Traditional': 'Trad.', 'Social session': 'Social', 'Quiet session': 'Quiet', 'Cold plunge circuit': 'Plunge', 'Women-only': 'Women' };
+  static SEARCHES = [
+    { where: 'Bristol · within 5 mi', when: 'Weekday evenings, 17:00–22:00', people: '2 people', filters: 'Traditional, Aufguss · up to £20' },
+    { where: 'Near me · within 3 mi', when: 'Weekend mornings', people: '1 person', filters: 'Any session · any price' },
+    { where: 'Clifton · within 1 mi', when: 'Any day, any time', people: '4 people', filters: '90 min+ · up to £25' }
+  ];
+  constructor(p) { super(p); this.state = { mode: 'regular', removed: [], tab: 'saunas', sheet: null }; }
+  renderVals() {
+    const st = this.state, reg = st.mode === 'regular';
+    const saved = reg ? Component.SAVED.filter((x) => !st.removed.includes(x.n)) : [];
+    const history = reg ? Component.HISTORY : [];
+    const searches = reg ? Component.SEARCHES : [];
+    return {
+      modes: [['regular', 'Regular'], ['new', 'New account']].map(([k, label]) => ({ label, cls: st.mode === k ? 'chip on' : 'chip', pick: () => this.setState({ mode: k, removed: [] }) })),
+      name: reg ? 'Jamie R.' : 'Sam K.',
+      infoLine: reg ? 'Bristol · member since 2025' : 'Bristol · joined today',
+      saved: saved.map((x) => ({ ...x, aria: 'Remove ' + x.n + ' from saved', unsave: () => this.setState({ removed: [...st.removed, x.n] }),
+        slots: x.slots.map(([day, t, type, dur, price, left, cap]) => ({ day, t, dur, price, left, typeShort: Component.SHORT[type] || type,
+          open: () => this.setState({ sheet: { sauna: x.n, area: x.a, when: day + ', ' + t, type, dur, price, left, cap, max: x.max || 0 } }) })) })),
+      hasSheet: !!st.sheet, sheet: st.sheet || {}, closeSheet: () => this.setState({ sheet: null }),
+      savedCount: saved.length ? saved.length + ' saved' : '',
+      hasSaved: saved.length > 0, noSaved: saved.length === 0,
+      history, hasHistory: history.length > 0, noHistory: history.length === 0,
+      searches, noSearches: searches.length === 0,
+      tab: { saunas: st.tab === 'saunas', searches: st.tab === 'searches', history: st.tab === 'history' },
+      tabs: [['saunas', 'Saved saunas'], ['searches', 'Saved searches'], ['history', 'History']].map(([k, label]) => ({ label, on: st.tab === k ? 'true' : 'false', bg: st.tab === k ? '#fff' : 'transparent', shadow: st.tab === k ? '0 1px 3px rgba(0,0,0,.15)' : 'none', pick: () => this.setState({ tab: k }) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

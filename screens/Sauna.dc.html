@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sauna profile, Orchard Sauna</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#111;background:#fff}
+*{box-sizing:border-box}
+a{color:#111}a:hover{color:#444}
+h1,h2,h3,p{margin:0}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid #bdbdbd;border-radius:18px;font:500 14px Inter,system-ui,sans-serif;color:#222;background:#fff;text-decoration:none;white-space:nowrap;cursor:pointer}
+.chip.on{background:#111;color:#fff;border-color:#111}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;background:#111;color:#fff;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;border:1px solid #111;cursor:pointer}
+.btn:hover{color:#fff;background:#333}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;background:#fff;color:#111;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;border:1px solid #111;cursor:pointer}
+.card{border:1px solid #d0d0d0;border-radius:12px;background:#fff}
+.ph{background:#e2e2e2;display:flex;align-items:center;justify-content:center;color:#555;font-size:12px}
+.muted{color:#5a5a5a}
+.lbl{font-size:13px;font-weight:600;color:#5a5a5a}
+.slot{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;min-height:48px;padding:4px 10px;border:1px solid #111;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#111;background:#fff}
+.slot small{font-weight:400;font-size:12px;color:#444}
+.deal{border-style:dashed;border-width:2px}
+.tag{display:inline-block;padding:3px 8px;border-radius:4px;background:#ececec;font-size:12px;color:#333}
+.top{display:flex;align-items:center;gap:8px;height:56px;padding:0 8px 0 16px;border-bottom:1px solid #e0e0e0}
+.ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:22px;text-decoration:none;color:#111;border:0;background:none;cursor:pointer}
+.field{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid #bdbdbd;border-radius:10px;font-size:15px;background:#fff}
+.field input{border:0;outline:0;font:400 15px Inter,system-ui,sans-serif;flex:1;min-width:0;background:none}
+.phone>*{flex-shrink:0}
+.overlay{position:sticky;top:0;height:0;z-index:30}
+.info{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;border:1px solid #5a5a5a;font-size:12px;font-weight:700;color:#5a5a5a;text-decoration:none}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px; overflow-y: auto; display: flex; flex-direction: column; background: #fff">
+  <div class="overlay">
+    <sc-if value="{{ hasSheet }}" hint-placeholder-val="{{ false }}">
+      <dc-import name="SlotSheet" sauna="Orchard Sauna" area="Windmill Hill" when="{{ sheet.when }}" type="{{ sheet.type }}" dur="{{ sheet.dur }}" price="{{ sheet.price }}" left="{{ sheet.left }}" cap="{{ sheet.cap }}" deal="{{ false }}" priv="{{ false }}" people="{{ 1 }}" max="{{ 1 }}" on-close="{{ closeSheet }}" hint-size="390px,844px"></dc-import>
+    </sc-if>
+    <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position: absolute; left: 50%; top: 680px; transform: translateX(-50%); z-index: 40; padding: 12px 18px; border-radius: 24px; background: #111; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25)">{{ toast }}</div>
+    </sc-if>
+  </div>
+
+  <header class="top" style="padding-left: 4px">
+    <a class="ic" href="Main.dc.html" aria-label="Back to search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span style="flex: 1"></span>
+    <button class="ic" onClick="{{ share }}" aria-label="Share this sauna"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+    <button class="ic" onClick="{{ toggleFav }}" aria-label="{{ favAria }}" style="font: 600 20px Inter, system-ui, sans-serif">{{ heart }}</button>
+  </header>
+
+  <main style="display: flex; flex-direction: column; gap: 26px; padding: 16px 16px 24px">
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="font-size: 24px; font-weight: 700">Orchard Sauna</h1>
+      <p class="muted" style="font-size: 14px">Windmill Hill City Farm · 1.4 mi · <a href="https://example.com" style="color: #111">Website ↗</a></p>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag">Wood-fired</span><span class="tag">Barrel cold plunge</span><span class="tag">First-timer friendly</span></div>
+    </section>
+
+    <div class="ph" style="height: 150px; border-radius: 10px">Map · Windmill Hill City Farm, BS3</div>
+    <section id="slots" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="font-size: 18px; font-weight: 700">Sessions</h2>
+      <div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="6">
+          <button onClick="{{ d.pick }}" style="flex: none; width: 56px; min-height: 60px; border-radius: 10px; border: 1px solid #111; font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; background: {{ d.bg }}; color: {{ d.fg }}">{{ d.dow }}<br><strong style="font-size: 16px">{{ d.date }}</strong></button>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ slots }}" as="s" hint-placeholder-count="3">
+          <button onClick="{{ s.open }}" disabled="{{ s.full }}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 8px; border-radius: 8px; background: #fff; cursor: {{ s.cursor }}; font: 400 11px Inter, system-ui, sans-serif; color: {{ s.fg }}; text-align: left; border: {{ s.border }}">
+            <strong style="font-size: 15px">{{ s.t }}</strong><span>{{ s.typeShort }} · {{ s.dur }}m</span><span>£{{ s.price }} · {{ s.leftLabel }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column">
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 6px">Prices</h2>
+      <sc-for list="{{ products }}" as="p" hint-placeholder-count="6">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e3e3e3">
+          <span><strong style="display: block; font-size: 14px">{{ p.n }}</strong><span class="muted" style="font-size: 13px">{{ p.d }}</span></span>
+          <strong style="font-size: 14px; flex: none">{{ p.price }}</strong>
+        </div>
+      </sc-for>
+      <p class="muted" style="font-size: 12px; margin-top: 10px">Prices come from Orchard Sauna’s website and may change. Passes and vouchers are sold on their site.</p>
+    </section>
+
+  </main>
+
+  <div style="position: sticky; bottom: 0; margin-top: auto">
+    <dc-import name="TabBar" active="search" hint-size="390px,72px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  static SHORT = { 'Traditional': 'Trad.', 'Social session': 'Social', 'Quiet session': 'Quiet', 'Cold plunge circuit': 'Plunge', 'Women-only': 'Women' };
+  constructor(p) { super(p); this.state = { day: 0, fav: true, sheet: null, toast: '' }; }
+  flash(msg, extra) { this.setState({ ...(extra || {}), toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2200); }
+  renderVals() {
+    const st = this.state;
+    const dd = [['Tue', '24', 'Today'], ['Wed', '25', 'Tomorrow'], ['Thu', '26', 'Thu 26'], ['Fri', '27', 'Fri 27'], ['Sat', '28', 'Sat 28'], ['Sun', '29', 'Sun 29']];
+    const sets = [
+      [['17:00', 'Traditional', 60, 12, 7], ['17:45', 'Quiet session', 60, 10, 5], ['18:30', 'Traditional', 60, 12, 6], ['19:00', 'Aufguss', 75, 20, 3], ['19:45', 'Social session', 90, 15, 4], ['21:00', 'Quiet session', 60, 10, 8]],
+      [['07:00', 'Quiet session', 60, 10, 9], ['18:30', 'Traditional', 60, 12, 0], ['20:00', 'Traditional', 60, 12, 3]],
+      [['18:30', 'Traditional', 60, 12, 6], ['19:00', 'Aufguss', 75, 20, 5], ['21:00', 'Quiet session', 60, 10, 8]],
+      [['17:00', 'Traditional', 60, 12, 7], ['19:00', 'Social session', 90, 15, 6]],
+      [['08:00', 'Traditional', 60, 12, 3], ['10:00', 'Traditional', 60, 12, 6], ['16:00', 'Social session', 90, 15, 9]],
+      [['08:00', 'Traditional', 60, 12, 4], ['10:00', 'Women-only', 60, 12, 4]]
+    ];
+    const label = dd[st.day][2];
+    return {
+      days: dd.map(([dow, date], i) => ({ dow, date, bg: st.day === i ? '#111' : '#fff', fg: st.day === i ? '#fff' : '#111', pick: () => this.setState({ day: i }) })),
+      slots: sets[st.day].map(([t, type, dur, price, left]) => ({
+        t, dur, price, typeShort: Component.SHORT[type] || type,
+        full: left === 0, leftLabel: left === 0 ? 'Full' : left + ' left',
+        border: left === 0 ? '1px solid #cfcfcf' : '1px solid #111', fg: left === 0 ? '#9a9a9a' : '#111', cursor: left === 0 ? 'default' : 'pointer',
+        open: left === 0 ? () => {} : () => this.setState({ sheet: { when: label + ', ' + t, type, dur, price, left, cap: 12 } })
+      })),
+      products: [
+        ['Traditional session', '60 min · shared · up to 12', '£12'],
+        ['Social session', '90 min · music, shared', '£15'],
+        ['Aufguss ritual', '75 min · guided, Thursdays', '£20'],
+        ['Quiet session', '60 min · no talking', '£10'],
+        ['Women-only', '60 min · Sundays', '£12'],
+        ['10-session pass', 'Sold on their site', '£100']
+      ].map(([n, d, price]) => ({ n, d, price })),
+      heart: st.fav ? '♥' : '♡', favAria: st.fav ? 'Remove from saved' : 'Save this sauna',
+      toggleFav: () => this.flash(st.fav ? 'Removed from saved' : 'Saved to Me', { fav: !st.fav }),
+      share: () => this.flash('✓ Link copied'),
+      toast: st.toast,
+      hasSheet: !!st.sheet, sheet: st.sheet || {}, closeSheet: () => this.setState({ sheet: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

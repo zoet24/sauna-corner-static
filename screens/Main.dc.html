@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, search and results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#111;background:#fff}
+*{box-sizing:border-box}
+a{color:#111}a:hover{color:#444}
+h1,h2,h3,p{margin:0}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid #bdbdbd;border-radius:18px;font:500 14px Inter,system-ui,sans-serif;color:#222;background:#fff;text-decoration:none;white-space:nowrap;cursor:pointer}
+.chip.on{background:#111;color:#fff;border-color:#111}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;background:#111;color:#fff;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;border:1px solid #111;cursor:pointer}
+.btn:hover{color:#fff;background:#333}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;background:#fff;color:#111;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;border:1px solid #111;cursor:pointer}
+.card{border:1px solid #d0d0d0;border-radius:12px;background:#fff}
+.ph{background:#e2e2e2;display:flex;align-items:center;justify-content:center;color:#555;font-size:12px}
+.muted{color:#5a5a5a}
+.lbl{font-size:13px;font-weight:600;color:#5a5a5a}
+.slot{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;min-height:48px;padding:4px 10px;border:1px solid #111;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#111;background:#fff}
+.slot small{font-weight:400;font-size:12px;color:#444}
+.deal{border-style:dashed;border-width:2px}
+.tag{display:inline-block;padding:3px 8px;border-radius:4px;background:#ececec;font-size:12px;color:#333}
+.top{display:flex;align-items:center;gap:8px;height:56px;padding:0 8px 0 16px;border-bottom:1px solid #e0e0e0}
+.ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:22px;text-decoration:none;color:#111;border:0;background:none;cursor:pointer}
+.field{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid #bdbdbd;border-radius:10px;font-size:15px;background:#fff}
+.field input{border:0;outline:0;font:400 15px Inter,system-ui,sans-serif;flex:1;min-width:0;background:none}
+.phone>*{flex-shrink:0}
+.overlay{position:sticky;top:0;height:0;z-index:30}
+.info{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;border:1px solid #5a5a5a;font-size:12px;font-weight:700;color:#5a5a5a;text-decoration:none}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px; overflow-y: auto; display: flex; flex-direction: column; background: #fff">
+  <div class="overlay">
+    <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position: absolute; left: 16px; right: 16px; top: 700px; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 12px 16px; border-radius: 12px; background: #111; color: #fff; font-size: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25)">
+        <span style="min-width: 0"><strong style="display: block">{{ toast.title }}</strong><span style="font-size: 12px; color: #cfcfcf; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ toast.sub }}</span></span>
+        <sc-if value="{{ toast.undo }}" hint-placeholder-val="{{ true }}"><button onClick="{{ toast.undo }}" style="flex: none; border: 0; background: none; color: #fff; font: 600 14px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer; min-height: 36px">Undo</button></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasSheet }}" hint-placeholder-val="{{ false }}">
+      <dc-import name="SlotSheet" sauna="{{ sheet.sauna }}" area="{{ sheet.area }}" when="{{ sheet.when }}" type="{{ sheet.type }}" dur="{{ sheet.dur }}" price="{{ sheet.price }}" was="{{ sheet.was }}" left="{{ sheet.left }}" cap="{{ sheet.cap }}" deal="{{ sheet.deal }}" priv="{{ sheet.priv }}" people="{{ sheet.people }}" max="{{ sheet.max }}" on-close="{{ closeSheet }}" hint-size="390px,844px"></dc-import>
+    </sc-if>
+
+    <sc-if value="{{ p.where }}" hint-placeholder-val="{{ false }}">
+      <div style="height: 844px; background: rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; justify-content: flex-end; position: relative">
+        <button onClick="{{ cancelWhere }}" aria-label="Close location picker" style="position: absolute; inset: 0; border: 0; background: transparent"></button>
+        <section role="dialog" aria-label="Location" style="position: relative; background: #fff; border-radius: 18px 18px 0 0; max-height: 820px; display: flex; flex-direction: column">
+          <div style="display: flex; justify-content: center; padding-top: 10px"><span style="width: 40px; height: 4px; border-radius: 2px; background: #bdbdbd"></span></div>
+          <div style="overflow-y: auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+            <h2 style="font-size: 18px; font-weight: 700">Location</h2>
+            <div style="display: flex; flex-direction: column; gap: 0">
+              <label class="field" style="border-color: #111"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><input aria-label="Town, area or postcode" placeholder="Town, area or postcode" value="{{ w.text }}" onChange="{{ setLocText }}"><sc-if value="{{ w.hasText }}" hint-placeholder-val="{{ true }}"><button onClick="{{ clearLocText }}" aria-label="Clear location" style="border: 0; background: #e6e6e6; width: 24px; height: 24px; border-radius: 12px; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; color: #111">✕</button></sc-if></label>
+              <sc-if value="{{ w.showSuggest }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; margin-top: 4px"><sc-for list="{{ w.suggest }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; border: 0; border-bottom: 1px solid #ececec; background: none; font: 400 15px Inter, system-ui, sans-serif; cursor: pointer; text-align: left; color: #111"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg><span><strong style="font-weight: 600">{{ o.label }}</strong><span class="muted" style="display: block; font-size: 12px">{{ o.sub }}</span></span></button></sc-for></div>
+              </sc-if>
+            </div>
+            <button class="btn2" onClick="{{ useMyLocation }}" style="border-color: #bdbdbd"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>{{ w.locLabel }}</button>
+            <hr style="border: 0; border-top: 1px solid #e0e0e0; margin: 6px 0">
+            <h2 style="font-size: 18px; font-weight: 700">Distance</h2>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ radii }}" as="o" hint-placeholder-count="4"><button class="{{ o.cls }}" onClick="{{ o.pick }}" style="justify-content: center; padding: 0 6px">{{ o.label }}</button></sc-for></div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 16px 20px; border-top: 1px solid #e0e0e0">
+            <button class="btn2" onClick="{{ cancelWhere }}">Cancel</button>
+            <button class="btn" onClick="{{ closePanel }}">Show {{ countShort }}</button>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ p.who }}" hint-placeholder-val="{{ false }}">
+      <div style="height: 844px; background: rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; justify-content: flex-end; position: relative">
+        <button onClick="{{ closePanel }}" aria-label="Close people picker" style="position: absolute; inset: 0; border: 0; background: transparent"></button>
+        <section role="dialog" aria-label="Who" style="position: relative; background: #fff; border-radius: 18px 18px 0 0; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+          <h2 style="font-size: 18px; font-weight: 700">How many people?</h2>
+          <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 15px">Spaces needed</span><span style="display: flex; align-items: center; gap: 14px; font-size: 17px; font-weight: 600"><button class="ic" style="border: 1px solid #bdbdbd" onClick="{{ minus }}" aria-label="Fewer people">–</button>{{ f.people }}<button class="ic" style="border: 1px solid #bdbdbd" onClick="{{ plus }}" aria-label="More people">+</button></span></div>
+          <p class="muted" style="font-size: 13px; margin-top: -8px">Only shows sessions with at least this many spaces left.</p>
+          <button class="btn" onClick="{{ closePanel }}">Show {{ countShort }}</button>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ p.when }}" hint-placeholder-val="{{ false }}">
+      <div style="height: 844px; background: rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; justify-content: flex-end; position: relative">
+        <button onClick="{{ cancelDate }}" aria-label="Close date and time picker" style="position: absolute; inset: 0; border: 0; background: transparent"></button>
+        <section role="dialog" aria-label="Date and time" style="position: relative; background: #fff; border-radius: 18px 18px 0 0; max-height: 820px; display: flex; flex-direction: column">
+          <div style="display: flex; justify-content: center; padding-top: 10px"><span style="width: 40px; height: 4px; border-radius: 2px; background: #bdbdbd"></span></div>
+          <div style="overflow-y: auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+            <h2 style="font-size: 18px; font-weight: 700">Date</h2>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ datePresets }}" as="o" hint-placeholder-count="3"><button class="{{ o.cls }}" onClick="{{ o.pick }}" style="justify-content: center; padding: 0 6px">{{ o.label }}</button></sc-for></div>
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <button class="ic" onClick="{{ prevMonth }}" aria-label="Previous month" style="color: {{ prevColor }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <strong style="font-size: 15px">{{ monthLabel }}</strong>
+              <button class="ic" onClick="{{ nextMonth }}" aria-label="Next month" style="color: {{ nextColor }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 12px; font-weight: 600; color: #5a5a5a"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: -8px">
+              <sc-for list="{{ calCells }}" as="c" hint-placeholder-count="35"><button onClick="{{ c.pick }}" disabled="{{ c.disabled }}" aria-label="{{ c.aria }}" style="height: 42px; border-radius: 10px; font: 500 15px Inter, system-ui, sans-serif; border: {{ c.border }}; background: {{ c.bg }}; color: {{ c.fg }}; cursor: {{ c.cursor }}">{{ c.label }}</button></sc-for>
+            </div>
+            <hr style="border: 0; border-top: 1px solid #e0e0e0; margin: 6px 0">
+            <h2 style="font-size: 18px; font-weight: 700">Time</h2>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ timePresets }}" as="o" hint-placeholder-count="4"><button class="{{ o.cls }}" onClick="{{ o.pick }}" style="justify-content: center; padding: 0 6px; font-size: 13px">{{ o.label }}</button></sc-for></div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">From
+                <select value="{{ dr.from }}" onChange="{{ setFrom }}" style="min-height: 48px; padding: 0 12px; border: 1px solid #bdbdbd; border-radius: 10px; background: #fff; font: 400 15px Inter, system-ui, sans-serif; color: #111"><sc-for list="{{ timeOpts }}" as="o" hint-placeholder-count="10"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select>
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Until
+                <select value="{{ dr.to }}" onChange="{{ setTo }}" style="min-height: 48px; padding: 0 12px; border: 1px solid #bdbdbd; border-radius: 10px; background: #fff; font: 400 15px Inter, system-ui, sans-serif; color: #111"><sc-for list="{{ timeOpts }}" as="o" hint-placeholder-count="10"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select>
+              </label>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 16px 20px; border-top: 1px solid #e0e0e0">
+            <button class="btn2" onClick="{{ cancelDate }}">Cancel</button>
+            <button class="btn" onClick="{{ applyDate }}">Apply</button>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ p.filters }}" hint-placeholder-val="{{ false }}">
+      <div style="height: 844px; background: rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; justify-content: flex-end; position: relative">
+        <button onClick="{{ closePanel }}" aria-label="Close filters" style="position: absolute; inset: 0; border: 0; background: transparent"></button>
+        <section role="dialog" aria-label="Filters" style="position: relative; background: #fff; border-radius: 18px 18px 0 0; max-height: 820px; display: flex; flex-direction: column">
+          <div style="display: flex; justify-content: center; padding-top: 10px"><span style="width: 40px; height: 4px; border-radius: 2px; background: #bdbdbd"></span></div>
+          <div style="overflow-y: auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+            <h2 style="font-size: 18px; font-weight: 700">Session type</h2>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ typeOpts }}" as="o" hint-placeholder-count="7"><button class="{{ o.cls }}" onClick="{{ o.pick }}" style="justify-content: center; padding: 0 6px; font-size: 14px">{{ o.label }}</button></sc-for></div>
+            <hr style="border: 0; border-top: 1px solid #e0e0e0; margin: 6px 0">
+            <h2 style="font-size: 18px; font-weight: 700">Session length</h2>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ durOpts }}" as="o" hint-placeholder-count="4"><button class="{{ o.cls }}" onClick="{{ o.pick }}" style="justify-content: center; padding: 0 6px; font-size: 13px">{{ o.label }}</button></sc-for></div>
+            <hr style="border: 0; border-top: 1px solid #e0e0e0; margin: 6px 0">
+            <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 18px; font-weight: 700">Max price</h2><strong style="font-size: 15px">£{{ f.maxPrice }} per person</strong></div>
+            <input type="range" min="8" max="35" value="{{ f.maxPrice }}" onChange="{{ setPrice }}" aria-label="Max price per person" style="width: 100%; accent-color: #111">
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 16px 20px; border-top: 1px solid #e0e0e0">
+            <button class="btn2" onClick="{{ clearExtras }}">Clear all</button>
+            <button class="btn" onClick="{{ closePanel }}">Show {{ countShort }}</button>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ p.sort }}" hint-placeholder-val="{{ false }}">
+      <div style="height: 844px; background: rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; justify-content: flex-end; position: relative">
+        <button onClick="{{ closePanel }}" aria-label="Close sort" style="position: absolute; inset: 0; border: 0; background: transparent"></button>
+        <section style="position: relative; background: #fff; border-radius: 18px 18px 0 0; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 4px">
+          <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 8px">Sort by</h2>
+          <sc-for list="{{ sortOpts }}" as="o" hint-placeholder-count="5"><button onClick="{{ o.pick }}" style="display: flex; justify-content: space-between; align-items: center; min-height: 50px; border: 0; border-bottom: 1px solid #ececec; background: none; font: 500 15px Inter, system-ui, sans-serif; cursor: pointer; text-align: left; color: #111">{{ o.label }}<span style="font-weight: 700">{{ o.mark }}</span></button></sc-for>
+        </section>
+      </div>
+    </sc-if>
+  </div>
+
+  <header class="top" style="position: relative; z-index: 20">
+    <div style="font-weight: 700; font-size: 17px; flex: 1">[Sauna app]</div>
+    <button class="ic" onClick="{{ toggleMenu }}" aria-label="Account menu" aria-expanded="{{ menuExpanded }}"><span style="width: 32px; height: 32px; border-radius: 16px; background: #cfcfcf; display: block"></span></button>
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <div role="menu" style="position: absolute; right: 12px; top: 52px; width: 220px; background: #fff; border: 1px solid #d0d0d0; border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); display: flex; flex-direction: column; overflow: hidden">
+        <div style="padding: 12px 14px; border-bottom: 1px solid #ececec"><strong style="display: block; font-size: 14px">Jamie R.</strong><span class="muted" style="font-size: 12px">jamie.r@gmail.com</span></div>
+        <a role="menuitem" href="Settings.dc.html" style="padding: 0 14px; min-height: 46px; display: flex; align-items: center; text-decoration: none; font-size: 14px; border-bottom: 1px solid #ececec">Account</a>
+        <a role="menuitem" href="Main.dc.html" style="padding: 0 14px; min-height: 46px; display: flex; align-items: center; text-decoration: none; font-size: 14px">Sign out</a>
+      </div>
+    </sc-if>
+  </header>
+
+  <section style="position: sticky; top: 0; z-index: 5; background: #fff; padding: 12px 16px 10px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #e0e0e0">
+    <div style="display: flex; gap: 8px">
+      <label class="field" style="flex: 1; min-width: 0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input aria-label="Search saunas" placeholder="Sauna, area or session type" value="{{ f.q }}" onChange="{{ setQ }}">
+      </label>
+      <button onClick="{{ toggleSave }}" aria-pressed="{{ savePressed }}" aria-label="{{ saveAria }}" style="flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 56px; min-height: 48px; border: 1px solid {{ saveBorder }}; border-radius: 10px; background: #fff; cursor: pointer; color: #111; font: 600 11px Inter, system-ui, sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{ saveFill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>{{ saveLabel }}</button>
+    </div>
+    <div aria-label="Applied filters" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px">
+      <button class="chip on" onClick="{{ openWhere }}" style="flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ whereLabel }} ▾</button>
+      <button class="chip on" onClick="{{ openDate }}" style="flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>{{ whenChip }} ▾</button>
+      <button class="chip on" onClick="{{ openWho }}" style="flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>{{ whoLabel }} ▾</button>
+      <sc-for list="{{ extraChips }}" as="x" hint-placeholder-count="1"><button class="chip on" onClick="{{ x.remove }}" aria-label="{{ x.aria }}" style="flex: none">{{ x.label }} ✕</button></sc-for>
+      <button class="chip" onClick="{{ openFilters }}" style="flex: none">+ Filters</button>
+    </div>
+  </section>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 0 16px">
+    <strong style="font-size: 14px">{{ countLabel }}</strong>
+    <button onClick="{{ openSort }}" aria-label="Sort results" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; background: none; cursor: pointer; font: 500 14px Inter, system-ui, sans-serif; color: #111">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>{{ sortLong }}
+    </button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 6px 16px 24px">
+    <sc-for list="{{ results }}" as="r" hint-placeholder-count="4">
+      <article class="card" style="overflow: hidden">
+        <div style="padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; gap: 8px">
+            <a href="Sauna.dc.html" style="text-decoration: none"><strong style="display: block; font-size: 16px">{{ r.n }}</strong><span class="muted" style="font-size: 13px">{{ r.a }} · {{ r.d }} mi</span></a>
+            <button class="ic" onClick="{{ r.fav }}" aria-label="Favourite" style="flex: none; border: 1px solid #d0d0d0; font: 600 16px Inter, system-ui, sans-serif">{{ r.heart }}</button>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ r.tags }}" as="t" hint-placeholder-count="3"><span class="tag">{{ t }}</span></sc-for></div>
+          <sc-if value="{{ r.limitNote }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 1.4; color: #444"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.4 5 2.8 5 5.8"/></svg><span>{{ r.limitNote }}</span></span></sc-if>
+          <sc-if value="{{ r.collapsed }}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+              <sc-for list="{{ r.visible }}" as="s" hint-placeholder-count="3">
+                <button onClick="{{ s.open }}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 8px; border-radius: 8px; background: #fff; cursor: pointer; font: 400 11px Inter, system-ui, sans-serif; color: #111; text-align: left; border: {{ s.border }}">
+                  <strong style="font-size: 15px">{{ s.t }}</strong><span>{{ s.typeShort }} · {{ s.dur }}m</span><span style="color: #444">£{{ s.price }} · {{ s.left }} left</span>
+                </button>
+              </sc-for>
+              <sc-if value="{{ r.hasMore }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ r.toggleMore }}" style="padding: 7px 8px; border-radius: 8px; border: 1px solid #bdbdbd; background: #f4f4f4; cursor: pointer; font: 600 13px Inter, system-ui, sans-serif; color: #111">+{{ r.moreCount }} more</button>
+              </sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.expanded }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{ r.shared }}" as="s" hint-placeholder-count="6">
+                  <button onClick="{{ s.open }}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 8px; border-radius: 8px; background: #fff; cursor: pointer; font: 400 11px Inter, system-ui, sans-serif; color: #111; text-align: left; border: {{ s.border }}">
+                    <strong style="font-size: 15px">{{ s.t }}</strong><span>{{ s.typeShort }} · {{ s.dur }}m</span><span style="color: #444">£{{ s.price }} · {{ s.left }} left</span>
+                  </button>
+                </sc-for>
+              </div>
+              <button onClick="{{ r.toggleMore }}" style="align-self: flex-start; min-height: 36px; padding: 0 4px; border: 0; background: none; font: 500 13px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer; color: #111">Show fewer</button>
+            </div>
+          </sc-if>
+        </div>
+      </article>
+    </sc-for>
+
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="padding: 18px; border: 1px dashed #9a9a9a; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; text-align: center">
+          <strong style="font-size: 16px">No live sessions match</strong>
+          <span class="muted" style="font-size: 14px">Try another time or remove a filter.</span>
+          <button class="btn2" onClick="{{ clearAll }}" style="min-height: 44px; font-size: 14px">Clear filters</button>
+        </div>
+        <h2 class="lbl" style="margin-top: 6px">Browse Bristol saunas</h2>
+        <sc-for list="{{ browse }}" as="b" hint-placeholder-count="4">
+          <a href="Sauna.dc.html" class="card" style="display: flex; padding: 12px; text-decoration: none">
+            <span style="display: flex; flex-direction: column; gap: 3px">
+              <strong style="font-size: 15px">{{ b.n }}</strong>
+              <span class="muted" style="font-size: 13px">{{ b.a }} · from £{{ b.from }}</span>
+              <span style="font-size: 13px">{{ b.blurb }}</span>
+            </span>
+          </a>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="position: sticky; bottom: 0; margin-top: auto">
+    <dc-import name="TabBar" active="search" hint-size="390px,72px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  static TODAY = '2026-11-24';
+  static DEFAULTS = { q: '', place: 'Bristol', radius: '5 mi', date: '2026-11-24', from: '17:00', to: '22:00', people: 1, priv: false, dur: 'Any', maxPrice: 35, deals: false, types: [], feats: [], sort: 'Soonest' };
+  static SAUNAS = [
+    { n: 'Orchard Sauna', a: 'Windmill Hill', d: 1.4, max: 1, rating: 4.9, feats: ['Wood-fired', 'Cold plunge', 'Showers', 'Good for first-timers'], tags: ['Wood-fired', 'Barrel plunge', 'First-timer friendly'], blurb: 'Community-run, wood-fired, on the city farm.',
+      slots: [['07:00', 'Quiet session', 60, 10, 9, 12], ['17:00', 'Traditional', 60, 12, 7, 12], ['17:45', 'Quiet session', 60, 10, 5, 12], ['18:30', 'Traditional', 60, 12, 6, 12], ['19:00', 'Aufguss', 75, 20, 3, 12], ['19:45', 'Social session', 90, 15, 4, 12], ['20:30', 'Traditional', 60, 12, 9, 12], ['21:00', 'Quiet session', 60, 10, 8, 12], ['21:30', 'Traditional', 60, 11, 10, 12], ['20:00', 'Private hire', 90, 120, 1, 12, 0, 0, 1]] },
+    { n: 'Bristol Wild Sauna', a: 'Fishponds', d: 2.1, rating: 4.8, feats: ['Cold plunge', 'Showers'], tags: ['Electric', '9-seat', 'Cold plunge'], blurb: 'Small and intimate, with a cold plunge.',
+      slots: [['12:30', 'Traditional', 60, 12, 5, 9], ['18:00', 'Traditional', 60, 14, 2, 9], ['20:30', 'Traditional', 60, 9, 3, 9, 1, 14]] },
+    { n: 'Fire & Ice Wellness', a: 'Westbury', d: 3.8, rating: 4.7, feats: ['Wood-fired', 'Cold plunge', 'Natural pond'], tags: ['Wood-fired', 'Natural pond'], blurb: 'Wood-fired sauna beside a natural plunge pond.',
+      slots: [['10:00', 'Traditional', 90, 16, 6, 10], ['18:00', 'Traditional', 90, 18, 5, 10], ['19:30', 'Aufguss', 75, 22, 1, 10]] },
+    { n: 'Hartcliffe City Farm Sauna', a: 'Hartcliffe', d: 4.6, rating: 4.6, feats: ['Wood-fired', 'Cold plunge', 'Accessible', 'Good for first-timers'], tags: ['Wood-fired', '16-person', 'First-timer friendly'], blurb: 'Big 16-seat cedar sauna with a plunge pool.',
+      slots: [['07:00', 'Traditional', 60, 8, 9, 16, 1, 12], ['18:15', 'Traditional', 60, 12, 10, 16], ['20:00', 'Social session', 90, 12, 12, 16]] },
+    { n: 'Suvi Sauna', a: 'Easton', d: 1.9, rating: 4.5, feats: ['Wood-fired', 'Showers'], tags: ['Wood-fired', 'Mobile'], blurb: 'Mobile wood-fired and electric saunas.',
+      slots: [['19:00', 'Traditional', 60, 15, 4, 6], ['19:00', 'Private hire', 60, 90, 1, 6, 0, 0, 1]] },
+    { n: 'Lido Bristol', a: 'Clifton', d: 2.8, rating: 4.6, feats: ['Showers', 'Changing rooms', 'Accessible'], tags: ['Pool & spa', 'Infrared'], blurb: 'Pool, sauna and spa in Clifton.',
+      slots: [['09:00', 'Infrared', 45, 26, 4, 8], ['14:00', 'Traditional', 60, 28, 6, 12], ['18:00', 'Infrared', 45, 28, 3, 8], ['19:30', 'Traditional', 60, 30, 5, 12]] },
+    { n: 'Wildplunge', a: 'St Philips', d: 3.1, rating: 4.8, feats: ['Cold plunge', 'Showers', 'Changing rooms'], tags: ['Two saunas', '4 plunge pools'], blurb: 'Two saunas and four plunge pools.',
+      slots: [['07:30', 'Cold plunge circuit', 90, 16, 8, 20], ['18:30', 'Cold plunge circuit', 90, 16, 7, 20]] },
+    { n: 'Ardagh Sauna', a: 'Horfield', d: 3.4, rating: 4.6, feats: ['Wood-fired', 'Showers'], tags: ['Wood-fired', 'In the park'], blurb: 'Community sauna in Horfield Common.',
+      slots: [['17:30', 'Social session', 90, 11, 6, 10], ['19:30', 'Women-only', 60, 11, 4, 10]] },
+    { n: 'Bristol Community Sauna', a: "St Anne's", d: 2.6, rating: 4.7, feats: ['Wood-fired', 'Good for first-timers'], tags: ['Social', 'Community-run'], blurb: 'Social, community-run sessions.',
+      slots: [['18:00', 'Social session', 90, 10, 9, 14]] },
+    { n: 'Sensate Spa & Studios', a: 'Henleaze', d: 3.0, max: 4, rating: 4.8, feats: ['Showers', 'Changing rooms', 'Accessible'], tags: ['Spa', 'Premium'], blurb: 'Calm spa setting, more premium.',
+      slots: [['11:00', 'Traditional', 60, 28, 6, 8], ['17:00', 'Aufguss', 60, 30, 4, 10]] }
+  ];
+  static PLACES = [['Bristol', 'City'], ['Bath', 'City'], ['Bedminster', 'Bristol'], ['Bishopston', 'Bristol'], ['Clifton', 'Bristol'], ['Easton', 'Bristol'], ['Fishponds', 'Bristol'], ['Horfield', 'Bristol'], ['Redland', 'Bristol'], ['Southville', 'Bristol'], ['St Philips', 'Bristol'], ['Weston-super-Mare', 'Town']];
+  static TYPES = ['Traditional', 'Infrared', 'Cold plunge circuit', 'Social session', 'Aufguss', 'Women-only', 'Quiet session'];
+  static FEATS = ['Wood-fired', 'Cold plunge', 'Natural pond', 'Showers', 'Changing rooms', 'Accessible', 'Good for first-timers'];
+  static SORTS = { Soonest: 'Soonest available', Price: 'Lowest price', Nearest: 'Nearest' };
+  static TIMES = [['Any', 'Any', 'Any'], ['Morning', '06:00', '12:00'], ['Afternoon', '12:00', '17:00'], ['Evening', '17:00', '22:00']];
+
+  constructor(p) {
+    super(p);
+    this.state = { f: { ...Component.DEFAULTS }, panel: null, dr: null, month: 10, wPrev: null, savedKeys: [], toast: null, menu: false, locText: null, locDenied: false, sheet: null, favs: ['Bristol Wild Sauna', 'Orchard Sauna'], open: [] };
+  }
+  setF(patch) { this.setState({ f: { ...this.state.f, ...patch } }); }
+  dateName(k) {
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    if (k === Component.TODAY) return 'Today';
+    if (k === '2026-11-25') return 'Tomorrow';
+    if (k === 'weekend') return 'This weekend';
+    const [y, m, dd] = k.split('-').map(Number);
+    return DOW[new Date(y, m - 1, dd).getDay()] + ' ' + dd + ' ' + MON[m - 1];
+  }
+  timeName(f, t) {
+    const p = Component.TIMES.find((x) => x[1] === f && x[2] === t);
+    if (p) return p[0] === 'Any' ? '' : p[0].toLowerCase();
+    if (f === 'Any') return 'until ' + t;
+    if (t === 'Any') return 'from ' + f;
+    return f + '–' + t;
+  }
+  slotOk(s, f) {
+    if (f.from !== 'Any' && s.t < f.from) return false;
+    if (f.to !== 'Any' && s.t >= f.to) return false;
+    if (s.priv) return s.cap >= f.people && !f.deals && f.types.length === 0;
+    if (f.priv) return false;
+    if (s.price > f.maxPrice) return false;
+    if (f.deals && !s.deal) return false;
+    if (f.types.length && !f.types.includes(s.type)) return false;
+    if (f.dur === '45 min' && s.dur > 45) return false;
+    if (f.dur === '60 min' && s.dur !== 60) return false;
+    if (f.dur === '90 min+' && s.dur < 90) return false;
+    return s.left >= f.people;
+  }
+  compute(f) {
+    const isToday = f.date === Component.TODAY;
+    const q = f.q.trim().toLowerCase();
+    const radius = parseFloat(f.radius);
+    let list = Component.SAUNAS.map((x) => ({ ...x, slots: x.slots.filter((r) => !r[8]).map(([t, type, dur, price, left, cap, deal, was]) => ({ t, type, dur, cap, priv: false, price: deal ? was : price, was: 0, deal: false, left: isToday ? left : Math.min(cap, left + 3) })) }))
+      .filter((x) => x.d <= radius)
+      .filter((x) => !q || (x.n + ' ' + x.a + ' ' + x.tags.join(' ') + ' ' + x.slots.map((s) => s.type).join(' ')).toLowerCase().includes(q))
+      .filter((x) => f.feats.every((ft) => x.feats.includes(ft)))
+      .map((x) => ({ ...x, slots: x.slots.filter((s) => this.slotOk(s, f)) }))
+      .filter((x) => x.slots.length);
+    const minP = (x) => Math.min(...x.slots.filter((s) => !s.priv).map((s) => s.price).concat([999]));
+    const first = (x) => x.slots.map((s) => s.t).sort()[0];
+    const sorters = { Soonest: (a, b) => first(a).localeCompare(first(b)), Price: (a, b) => minP(a) - minP(b), Nearest: (a, b) => a.d - b.d };
+    return list.sort(sorters[f.sort]);
+  }
+  calendar(dr, month) {
+    const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const pad = (n) => String(n).padStart(2, '0');
+    const first = new Date(2026, month, 1);
+    const offset = (first.getDay() + 6) % 7, dim = new Date(2026, month + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < offset; i++) cells.push({ label: '', disabled: true, aria: 'Empty', border: '1px solid transparent', bg: 'transparent', fg: '#111', cursor: 'default', pick: () => {} });
+    for (let d = 1; d <= dim; d++) {
+      const key = first.getFullYear() + '-' + pad(first.getMonth() + 1) + '-' + pad(d);
+      const past = key < Component.TODAY;
+      const sel = dr.date === key || (dr.date === 'weekend' && (key === '2026-11-28' || key === '2026-11-29'));
+      cells.push({ label: String(d), disabled: past, aria: d + ' ' + MON[first.getMonth()], border: key === Component.TODAY && !sel ? '1px solid #111' : '1px solid transparent', bg: sel ? '#111' : 'transparent', fg: sel ? '#fff' : past ? '#9a9a9a' : '#111', cursor: past ? 'default' : 'pointer', pick: past ? () => {} : () => this.setState({ dr: { ...dr, date: key } }) });
+    }
+    return { cells, label: MON[first.getMonth()] + ' ' + first.getFullYear() };
+  }
+  renderVals() {
+    const st = this.state, f = st.f;
+    const dr = st.dr || { date: f.date, from: f.from, to: f.to };
+    const list = this.compute(f);
+    const count = list.reduce((n, x) => n + x.slots.length, 0);
+    const pad = (n) => String(n).padStart(2, '0');
+    const multi = (opts, key) => opts.map((label) => { const on = f[key].includes(label); return { label, cls: on ? 'chip on' : 'chip', pick: () => this.setF({ [key]: on ? f[key].filter((v) => v !== label) : [...f[key], label] }) }; });
+    const extra = [];
+    if (f.maxPrice < 35) extra.push({ label: 'Under £' + f.maxPrice, remove: () => this.setF({ maxPrice: 35 }) });
+    if (f.dur !== 'Any') extra.push({ label: f.dur, remove: () => this.setF({ dur: 'Any' }) });
+    f.types.forEach((t) => extra.push({ label: t, remove: () => this.setF({ types: f.types.filter((v) => v !== t) }) }));
+    f.feats.forEach((t) => extra.push({ label: t, remove: () => this.setF({ feats: f.feats.filter((v) => v !== t) }) }));
+    const whenLong = this.dateName(f.date);
+    const openSheet = (x, s) => () => this.setState({ sheet: { sauna: x.n, area: x.a, when: whenLong + ', ' + s.t, type: s.type, dur: s.dur, price: s.price, was: s.was, left: s.left, cap: s.cap, deal: s.deal, priv: s.priv, people: f.people, max: x.max || 0 } });
+    const results = list.map((x) => {
+      const fav = st.favs.includes(x.n), isOpen = st.open.includes(x.n);
+      const shared = x.slots.filter((s) => !s.priv), priv = x.slots.find((s) => s.priv);
+      const short = { 'Traditional': 'Trad.', 'Social session': 'Social', 'Quiet session': 'Quiet', 'Cold plunge circuit': 'Plunge', 'Women-only': 'Women' };
+      const sharedV = shared.map((s) => ({ ...s, typeShort: short[s.type] || s.type, border: '1px solid #111', open: openSheet(x, s) }));
+      const many = sharedV.length > 3;
+      return {
+        ...x,
+        offer: x.slots.some((s) => s.deal) ? 'Late offer' : '',
+        limitNote: x.max && f.people > x.max ? (x.max === 1 ? 'Bookings are for 1 person, so each of you books your own space' : 'Up to ' + x.max + ' per booking, so you may need to book separately') : '',
+        shared: sharedV,
+        visible: many ? sharedV.slice(0, 2) : sharedV,
+        hasMore: many, moreCount: sharedV.length - 2,
+        collapsed: shared.length > 0 && !(many && isOpen), expanded: many && isOpen,
+        toggleMore: () => this.setState({ open: isOpen ? st.open.filter((v) => v !== x.n) : [...st.open, x.n] }),
+        hasPriv: !!priv,
+        privLabel: priv ? 'up to ' + priv.cap + ' · £' + priv.price : '', privTime: priv ? priv.t + ' ›' : '', openPriv: priv ? openSheet(x, priv) : null,
+        heart: fav ? '♥' : '♡',
+        fav: () => this.setState({ favs: fav ? st.favs.filter((v) => v !== x.n) : [...st.favs, x.n] })
+      };
+    });
+    const order = [4, 8, 0, 6, 9, 2, 7, 1, 5, 3];
+    const browse = order.map((i) => Component.SAUNAS[i]).slice(0, 6).map((x) => ({ n: x.n, a: x.a, rating: x.rating, blurb: x.blurb, from: Math.min(...x.slots.filter((s) => !s[8]).map((s) => s[6] ? s[7] : s[3])) }));
+    const cal = this.calendar(dr, st.month);
+    const opts = [{ v: 'Any', label: 'Any time' }];
+    for (let h = 6; h <= 22; h++) { opts.push({ v: pad(h) + ':00', label: pad(h) + ':00' }); if (h < 22) opts.push({ v: pad(h) + ':30', label: pad(h) + ':30' }); }
+    const tn = this.timeName(f.from, f.to);
+    const panel = (k) => () => this.setState({ panel: k });
+    return {
+      f, dr, results, browse, isEmpty: list.length === 0,
+      ...(() => {
+        const key = JSON.stringify([f.q, f.place, f.radius, f.date, f.from, f.to, f.people, f.dur, f.maxPrice, f.types]);
+        const saved = st.savedKeys.includes(key);
+        const name = (f.place === 'Current location' ? 'Near me' : f.place) + ' · ' + whenLong + (tn ? ' ' + tn : '') + ' · ' + (f.people === 1 ? '1 person' : f.people + ' people') + (f.types.length ? ' · ' + f.types.join(', ') : '');
+        const flash = (toast) => { this.setState(toast); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: null }), 3500); };
+        return {
+          saveLabel: saved ? 'Saved' : 'Save', saveFill: saved ? 'currentColor' : 'none', saveBorder: saved ? '#111' : '#bdbdbd',
+          savePressed: saved ? 'true' : 'false', saveAria: saved ? 'Remove saved search' : 'Save this search',
+          toggleSave: () => saved
+            ? flash({ savedKeys: st.savedKeys.filter((k) => k !== key), toast: { title: 'Search removed', sub: name, undo: () => this.setState({ savedKeys: [...st.savedKeys], toast: null }) } })
+            : flash({ savedKeys: [...st.savedKeys, key], toast: { title: 'Search saved to Me', sub: name, undo: () => this.setState({ savedKeys: st.savedKeys, toast: null }) } })
+        };
+      })(),
+      toast: st.toast,
+      menuOpen: st.menu, menuExpanded: st.menu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !st.menu }),
+      countLabel: list.length === 0 ? 'No saunas' : list.length + (list.length === 1 ? ' sauna' : ' saunas'),
+      countShort: count === 1 ? '1 session' : count + ' sessions',
+      setQ: (e) => this.setF({ q: e.target.value }),
+      whereLabel: (f.place === 'Current location' ? 'Near me' : f.place) + ' · ' + f.radius,
+      whenChip: whenLong + (tn ? ' · ' + tn : ''),
+      whoLabel: f.people + (f.people === 1 ? ' person' : ' people'),
+      extraChips: extra.map((x) => ({ ...x, aria: 'Remove ' + x.label })),
+      p: { where: st.panel === 'where', who: st.panel === 'who', when: st.panel === 'when', filters: st.panel === 'filters', sort: st.panel === 'sort' },
+      openWhere: () => this.setState({ panel: 'where', wPrev: { place: f.place, radius: f.radius }, locText: null }), openWho: panel('who'), openFilters: panel('filters'), openSort: panel('sort'),
+      closePanel: () => this.setState({ panel: null }),
+      openDate: () => this.setState({ panel: 'when', dr: { date: f.date, from: f.from, to: f.to }, month: 10 }),
+      cancelDate: () => this.setState({ panel: null, dr: null }),
+      applyDate: () => this.setState({ panel: null, f: { ...f, date: dr.date, from: dr.from, to: dr.to }, dr: null }),
+      w: (() => {
+        const text = st.locText !== null ? st.locText : (f.place === 'Current location' ? 'Current location' : f.place);
+        const q = text.trim().toLowerCase();
+        const typing = st.locText !== null && q.length > 0 && text !== f.place;
+        const pc = /^[a-z]{1,2}\d/i.test(text.trim());
+        const suggest = pc ? [{ label: text.trim().toUpperCase(), sub: 'Postcode', pick: () => this.setState({ f: { ...f, place: text.trim().toUpperCase() }, locText: null }) }]
+          : Component.PLACES.filter(([n]) => n.toLowerCase().includes(q)).slice(0, 5).map(([n, sub]) => ({ label: n, sub, pick: () => this.setState({ f: { ...f, place: n }, locText: null }) }));
+        return { text, hasText: text.length > 0, showSuggest: typing && suggest.length > 0, suggest, locLabel: f.place === 'Current location' ? 'Using your location' : 'Use my location' };
+      })(),
+      setLocText: (e) => this.setState({ locText: e.target.value }),
+      clearLocText: () => this.setState({ locText: '' }),
+      useMyLocation: () => this.setState({ f: { ...f, place: 'Current location' }, locText: null }),
+      cancelWhere: () => this.setState({ panel: null, locText: null, f: st.wPrev ? { ...f, ...st.wPrev } : f, wPrev: null }),
+      radii: ['1 mi', '3 mi', '5 mi', '10 mi'].map((label) => ({ label, cls: f.radius === label ? 'chip on' : 'chip', pick: () => this.setF({ radius: label }) })),
+      minus: () => this.setF({ people: Math.max(1, f.people - 1) }), plus: () => this.setF({ people: Math.min(16, f.people + 1) }),
+      togglePriv: () => this.setF({ priv: !f.priv }),
+      calCells: cal.cells, monthLabel: cal.label,
+      prevMonth: () => this.setState({ month: Math.max(10, st.month - 1) }), prevColor: st.month <= 10 ? '#bdbdbd' : '#111',
+      nextMonth: () => this.setState({ month: Math.min(13, st.month + 1) }), nextColor: st.month >= 13 ? '#bdbdbd' : '#111',
+      datePresets: [['Today', Component.TODAY], ['Tomorrow', '2026-11-25'], ['This weekend', 'weekend']].map(([label, v]) => ({ label, cls: dr.date === v ? 'chip on' : 'chip', pick: () => this.setState({ dr: { ...dr, date: v }, month: 10 }) })),
+      timePresets: Component.TIMES.map(([label, fr, to]) => ({ label, cls: dr.from === fr && dr.to === to ? 'chip on' : 'chip', pick: () => this.setState({ dr: { ...dr, from: fr, to } }) })),
+      timeOpts: opts,
+      setFrom: (e) => this.setState({ dr: { ...dr, from: e.target.value } }),
+      setTo: (e) => this.setState({ dr: { ...dr, to: e.target.value } }),
+      durOpts: ['Any', '45 min', '60 min', '90 min+'].map((label) => ({ label, cls: f.dur === label ? 'chip on' : 'chip', pick: () => this.setF({ dur: label }) })),
+      setPrice: (e) => this.setF({ maxPrice: Number(e.target.value) }),
+      toggleDeals: () => this.setF({ deals: !f.deals }),
+      typeOpts: multi(Component.TYPES, 'types'), featOpts: multi(Component.FEATS, 'feats'),
+      clearExtras: () => this.setF({ dur: 'Any', maxPrice: 35, deals: false, types: [], feats: [] }),
+      clearAll: () => this.setState({ f: { ...Component.DEFAULTS, date: f.date } }),
+      sortLong: { Soonest: 'Soonest', Price: 'Lowest price', Nearest: 'Nearest' }[f.sort],
+      sortOpts: Object.keys(Component.SORTS).map((k) => ({ label: Component.SORTS[k], mark: f.sort === k ? '✓' : '', pick: () => this.setState({ f: { ...f, sort: k }, panel: null }) })),
+      hasSheet: !!st.sheet, sheet: st.sheet || {}, closeSheet: () => this.setState({ sheet: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
